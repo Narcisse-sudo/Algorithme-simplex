@@ -1,0 +1,75 @@
+"""
+examples.py — Exemples d'utilisation directe du module simplex.
+
+Exécuter :
+    python examples/examples.py
+"""
+
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+
+import numpy as np
+from simplex import solve, format_tableau, print_result, variable_names
+
+
+def run(title, c, A, b, signs, problem_type="max"):
+    print("\n" + "█" * 65)
+    print(f"  {title}")
+    print("█" * 65)
+
+    c_arr = np.array(c, dtype=float)
+    A_arr = np.array(A, dtype=float)
+    b_arr = np.array(b, dtype=float)
+
+    result = solve(c_arr, A_arr, b_arr, signs, problem_type=problem_type)
+
+    n_total = result.iterations[0].tableau.shape[1] - 1 if result.iterations else len(c)
+    vnames = variable_names(len(c), n_total, signs)
+
+    for it in result.iterations:
+        print(format_tableau(it, vnames, problem_type))
+
+    print_result(result, vnames, problem_type)
+
+
+if __name__ == "__main__":
+
+    # ── Exemple 1 : Fabrication de ceintures ──────────────────────
+    run(
+        title="Exemple 1 — Fabrication de ceintures (max 2x1 + 1.5x2)",
+        c=[2, 1.5],
+        A=[[2, 1], [1, 1], [1, 0], [0, 1]],
+        b=[1000, 800, 400, 700],
+        signs=["<=", "<=", "<=", "<="],
+        problem_type="max",
+    )
+
+    # ── Exemple 2 : Problème classique de production ───────────────
+    run(
+        title="Exemple 2 — Problème de production (max 3x1 + 2x2)",
+        c=[3, 2],
+        A=[[1, 2], [2, 1], [1, 0], [0, 1]],
+        b=[14, 14, 6, 6],
+        signs=["<=", "<=", "<=", "<="],
+        problem_type="max",
+    )
+
+    # ── Exemple 3 : Contraintes d'égalité (min) ───────────────────
+    run(
+        title="Exemple 3 — Contraintes d'égalité (min x1 + 6x2 + x3 + 5x4)",
+        c=[1, 6, 1, 5],
+        A=[[5, -4, 13, -2], [1, -1, 5, -1]],
+        b=[20, 8],
+        signs=["=", "="],
+        problem_type="min",
+    )
+
+    # ── Exemple 4 : Contraintes mixtes ────────────────────────────
+    run(
+        title="Exemple 4 — Contraintes mixtes (max 5x1 + 4x2 + 3x3)",
+        c=[5, 4, 3],
+        A=[[6, 4, 2], [3, 2, 5], [5, 6, 5]],
+        b=[240, 270, 420],
+        signs=["<=", "<=", "<="],
+        problem_type="max",
+    )
