@@ -294,7 +294,8 @@ def solve(c: np.ndarray,
           A: np.ndarray,
           b: np.ndarray,
           signs: List[str],
-          problem_type: str = "max") -> SimplexResult:
+          problem_type: str = "max",
+          max_iter: int = 200) -> SimplexResult:
     """
     Résout un problème de programmation linéaire.
 
@@ -332,7 +333,7 @@ def solve(c: np.ndarray,
 
     # ── Phase II ─────────────────────────────
     iters_p2, sol, obj_val, status = run_phase2(
-        c_min, A_ext, b_ext, base_after_p1, n_original
+        c_min, A_ext, b_ext, base_after_p1, n_original, max_iter=max_iter
     )
 
     all_iters = iters_p1 + iters_p2
@@ -341,6 +342,13 @@ def solve(c: np.ndarray,
         return SimplexResult(
             status="unbounded",
             message="Le problème est non borné.",
+            iterations=all_iters
+        )
+
+    if status == "max_iter":
+        return SimplexResult(
+            status="max_iter",
+            message=f"Limite d'itérations atteinte ({max_iter}). Augmentez max_iter.",
             iterations=all_iters
         )
 

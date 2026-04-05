@@ -52,6 +52,9 @@ python app/cli.py --example production
 python app/cli.py --example equality
 python app/cli.py --example mixed
 
+# Pour  le problème de Klee-Minty (remplaçer <n> par la valeur de n)
+python example/examples <n>   
+
 # Sans afficher les tableaux intermédiaires
 python app/cli.py --example belt --no-tableaux
 

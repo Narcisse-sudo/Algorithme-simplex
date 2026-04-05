@@ -12,7 +12,31 @@ import numpy as np
 from simplex import solve, format_tableau, print_result, variable_names
 
 
-def run(title, c, A, b, signs, problem_type="max"):
+def klee_minty(n: int):
+    """
+    Génère le cube de Klee-Minty de dimension n.
+
+    Formulation :
+      max  sum_{j=0}^{n-1}  2^(n-1-j) * x_j
+      s.t. 2^(i-j+1) * x_j  pour j < i, + x_i <= 5^(i+1),  i=0..n-1
+      x_j >= 0
+
+    Le simplexe avec la règle du pivot standard parcourt 2^n sommets.
+    """
+    c = [2 ** (n - 1 - j) for j in range(n)]
+    b = [5 ** (i + 1) for i in range(n)]
+    A = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(n):
+            if j < i:
+                A[i][j] = 2 ** (i - j + 1)
+            elif j == i:
+                A[i][j] = 1
+    signs = ["<="] * n
+    return c, A, b, signs
+
+
+def run(title, c, A, b, signs, problem_type="max", max_iter=200):
     print("\n" + "█" * 65)
     print(f"  {title}")
     print("█" * 65)
@@ -21,7 +45,7 @@ def run(title, c, A, b, signs, problem_type="max"):
     A_arr = np.array(A, dtype=float)
     b_arr = np.array(b, dtype=float)
 
-    result = solve(c_arr, A_arr, b_arr, signs, problem_type=problem_type)
+    result = solve(c_arr, A_arr, b_arr, signs, problem_type=problem_type, max_iter=max_iter)
 
     n_total = result.iterations[0].tableau.shape[1] - 1 if result.iterations else len(c)
     vnames = variable_names(len(c), n_total, signs)
@@ -72,4 +96,26 @@ if __name__ == "__main__":
         b=[240, 270, 420],
         signs=["<=", "<=", "<="],
         problem_type="max",
+    )
+
+    # ── Exemple 5 : Cube de Klee-Minty ───────────────────────────
+    # Passer n en argument :  python example/examples <n>  (défaut : 3)
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+    max_iter_km = 2 ** n + 10  # le simplexe doit visiter 2^n sommets
+    if n > 20:
+        print(f"\n⚠  Attention : n={n} implique jusqu'à 2^{n} = {2**n} itérations."
+              " Cela peut prendre très longtemps ou saturer la mémoire.")
+        resp = input("Continuer quand même ? [o/N] ").strip().lower()
+        if resp not in ("o", "oui", "y", "yes"):
+            print("Abandon.")
+            sys.exit(0)
+    c_km, A_km, b_km, signs_km = klee_minty(n)
+    run(
+        title=f"Exemple 5 — Cube de Klee-Minty n={n}  (2^n={2**n} sommets attendus)",
+        c=c_km,
+        A=A_km,
+        b=b_km,
+        signs=signs_km,
+        problem_type="max",
+        max_iter=max_iter_km,
     )
